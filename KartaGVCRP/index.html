@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="true" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Карта ГВЦРП" />
+    <meta name="theme-color" content="#3498db" />
+    <title>Карта города ГВЦРП</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <div class="app-container">
+        <div class="map-container">
+            <canvas id="mapCanvas"></canvas>
+            <div id="mapLayers" class="map-layers"></div>
+
+        <!-- ✅ POPUP с информацией о точке (режим просмотра) -->
+        <div id="pointInfoPopup" class="point-info-popup hidden">
+            <button id="pointInfoPopupClose" class="point-info-popup-close" aria-label="Закрыть">×</button>
+            <div id="pointInfoPopupContent" class="point-info-popup-content"></div>
+        </div>
+        </div>
+
+        <aside class="sidebar layers-panel">
+            <div class="sidebar-header">
+                <h2>Слои карты</h2>
+                <button class="sidebar-close-btn" id="sidebarToggle" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" width="24" height="24">
+                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="layers-content">
+                <div class="layer-group">
+                    <h3 class="layer-group-title">Основное</h3>
+
+                    <label class="layer-toggle">
+                        <input type="checkbox" data-layer="boundaries" checked />
+                        <span class="toggle-switch"></span>
+                        <span class="layer-label">Границы</span>
+                    </label>
+
+                    <label class="layer-toggle">
+                        <input type="checkbox" data-layer="street" checked />
+                        <span class="toggle-switch"></span>
+                        <span class="layer-label">Улицы</span>
+                    </label>
+                </div>
+
+                <div class="layer-group">
+                    <h3 class="layer-group-title">Информация</h3>
+
+                    <label class="layer-toggle">
+                        <input type="checkbox" data-layer="street-names" />
+                        <span class="toggle-switch"></span>
+                        <span class="layer-label">Названия улиц</span>
+                    </label>
+
+                    <label class="layer-toggle">
+                        <input type="checkbox" data-layer="house-numbers" />
+                        <span class="toggle-switch"></span>
+                        <span class="layer-label">Номера домов</span>
+                    </label>
+
+                    <label class="layer-toggle">
+                        <input type="checkbox" data-layer="district" />
+                        <span class="toggle-switch"></span>
+                        <span class="layer-label">Районы</span>
+                    </label>
+                </div>
+
+                <div class="layer-group">
+                    <h3 class="layer-group-title">Типы зданий</h3>
+
+                    <label class="layer-toggle">
+                        <input type="checkbox" data-layer="residential" checked />
+                        <span class="toggle-switch"></span>
+                        <span class="layer-label">
+                            <span class="building-icon residential"></span>
+                            Жилые
+                        </span>
+                    </label>
+
+                    <label class="layer-toggle">
+                        <input type="checkbox" data-layer="government" checked />
+                        <span class="toggle-switch"></span>
+                        <span class="layer-label">
+                            <span class="building-icon government"></span>
+                            Государственные
+                        </span>
+                    </label>
+
+                    <label class="layer-toggle">
+                        <input type="checkbox" data-layer="healthcare" checked />
+                        <span class="toggle-switch"></span>
+                        <span class="layer-label">
+                            <span class="building-icon healthcare"></span>
+                            Медицина
+                        </span>
+                    </label>
+
+                    <label class="layer-toggle">
+                        <input type="checkbox" data-layer="police" checked />
+                        <span class="toggle-switch"></span>
+                        <span class="layer-label">
+                            <span class="building-icon police"></span>
+                            Правоохрана
+                        </span>
+                    </label>
+
+                    <label class="layer-toggle">
+                        <input type="checkbox" data-layer="business" checked />
+                        <span class="toggle-switch"></span>
+                        <span class="layer-label">
+                            <span class="building-icon business"></span>
+                            Бизнес
+                        </span>
+                    </label>
+                </div>
+
+                <div class="layer-group">
+                    <h3 class="layer-group-title">Объекты</h3>
+
+                    <label class="layer-toggle">
+                        <input type="checkbox" data-layer="markers" checked />
+                        <span class="toggle-switch"></span>
+                        <span class="layer-label">Маркеры</span>
+                    </label>
+
+                    <!-- ✅ НОВОЕ: слой текстов -->
+                    <label class="layer-toggle">
+                        <input type="checkbox" data-layer="texts" checked />
+                        <span class="toggle-switch"></span>
+                        <span class="layer-label">Тексты</span>
+                    </label>
+                </div>
+
+                <div class="layer-group">
+                    <button id="themeToggle" class="theme-toggle-btn">
+                        <svg viewBox="0 0 24 24" width="20" height="20">
+                            <circle cx="12" cy="12" r="5"/>
+                            <path d="M12 1v6m0 6v6M4.22 4.22l4.24 4.24m5.08 5.08l4.24 4.24M1 12h6m6 0h6m-17.78 7.78l4.24-4.24m5.08-5.08l4.24-4.24"/>
+                        </svg>
+                        Тёмная тема
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <button id="editorModeBtn" class="editor-mode-btn">Редактор</button>
+            </div>
+        </aside>
+
+        <div class="editor-overlay hidden" id="editorOverlay">
+            <div class="editor-modal">
+                <div class="editor-header">
+                    <h2>Вход в редактор карты</h2>
+                    <button class="close-btn" id="closeEditor" aria-label="Закрыть">&times;</button>
+                </div>
+                <form id="editorLoginForm" class="editor-form">
+                    <div class="form-group">
+                        <label for="editorPassword">Пароль администратора:</label>
+                        <input type="password" id="editorPassword" required />
+                    </div>
+                    <button type="submit" class="btn-primary">Войти</button>
+                </form>
+                <div id="editorError" class="editor-error hidden"></div>
+            </div>
+        </div>
+
+        <aside class="editor-panel hidden" id="editorPanel">
+            <div class="editor-header">
+                <h2>Режим редактирования</h2>
+                <button id="exitEditor" class="exit-editor-btn">Выход</button>
+            </div>
+
+            <div class="editor-tools">
+                <div class="tool-section">
+                    <h3>Инструменты</h3>
+
+                    <button class="tool-btn" data-tool="pointer" title="Выбор">
+                        <svg viewBox="0 0 24 24"><path d="M3 3l8.93 15.93 2.83-8.74 8.74-2.83L3 3z"/></svg>
+                        Выбор
+                    </button>
+
+                    <button class="tool-btn" data-tool="street" title="Рисовать улицу">
+                        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z"/></svg>
+                        Улица
+                    </button>
+
+                    <button class="tool-btn" data-tool="marker" title="Добавить маркер">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>
+                        Маркер
+                    </button>
+
+                    <button class="tool-btn" data-tool="district" title="Выделить район">
+                        <svg viewBox="0 0 24 24"><path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/></svg>
+                        Район
+                    </button>
+
+                    <!-- ✅ НОВОЕ: инструмент Текст -->
+                    <button class="tool-btn" data-tool="text" title="Добавить текст">
+                        <svg viewBox="0 0 24 24"><path d="M4 4h16M9 4v16M15 4v16"/></svg>
+                        Текст
+                    </button>
+                </div>
+
+                <div class="tool-section">
+                    <h3>Редактирование</h3>
+
+                    <div class="form-group">
+                        <label for="objectName">Название:</label>
+                        <input type="text" id="objectName" placeholder="Введите название" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="objectType">Тип:</label>
+                        <select id="objectType">
+                            <option value="">Выберите тип</option>
+                            <option value="street">Улица</option>
+                            <option value="residential">Жилой дом</option>
+                            <option value="government">Государственное учреждение</option>
+                            <option value="healthcare">Медицинское учреждение</option>
+                            <option value="police">Полиция</option>
+                            <option value="business">Бизнес</option>
+                            <option value="district">Район</option>
+                            <option value="marker">Маркер</option>
+
+                            <!-- ✅ НОВОЕ -->
+                            <option value="text">Текст</option>
+                        </select>
+                    </div>
+
+                    <!-- ✅ Выбор иконки маркера -->
+                    <div class="form-group" id="markerIconGroup" style="display:none;">
+                        <label for="markerIcon">Иконка маркера:</label>
+                        <select id="markerIcon"></select>
+                    </div>
+
+                    <!-- ✅ НОВОЕ: настройки текста -->
+                    <div class="form-group" id="textPropsGroup" style="display:none;">
+                        <label for="textValue">Текст:</label>
+                        <input type="text" id="textValue" placeholder="Введите текст" />
+
+                        <label for="textRotation" style="margin-top:10px;">Поворот (°):</label>
+                        <input type="number" id="textRotation" min="0" max="360" step="1" value="0" />
+
+                        <label for="textScale" style="margin-top:10px;">Масштаб:</label>
+                        <input type="number" id="textScale" min="0.2" max="8" step="0.1" value="1" />
+                    </div>
+
+                    <!-- ✅ НОВОЕ: информация о точке (номер дома и описание) -->
+                    <div class="form-group" id="pointInfoGroup" style="display:none;">
+                        <label for="pointHouseNumber">Номер дома:</label>
+                        <input type="text" id="pointHouseNumber" placeholder="Напр: 5, 12а, Кв.3" />
+
+                        <label for="pointDescription" style="margin-top:10px;">Дополнительная информация:</label>
+                        <textarea id="pointDescription" placeholder="Дополнительная информация" style="resize: vertical; min-height: 60px;"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="objectColor">Цвет:</label>
+                        <input type="color" id="objectColor" value="#3498db" />
+                    </div>
+
+                    <button id="deleteObjectBtn" class="btn-danger" type="button">Удалить объект</button>
+                </div>
+
+                <div class="tool-section">
+                    <h3>Действия</h3>
+                    <button id="saveChangesBtn" class="btn-primary" type="button">Сохранить изменения</button>
+                    <button id="clearMapBtn" class="btn-warning" type="button">Очистить карту</button>
+                </div>
+            </div>
+        </aside>
+
+        <div id="notification" class="notification hidden"></div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="map.js"></script>
+    <script src="editor.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
